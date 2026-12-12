@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Команда Pokémon{% endblock %}
+{% block content %}
+    <p class="label">Практика 3 · PokéAPI</p>
+    <h1>Команда Pokémon</h1>
+    <form method="get">
+        <label for="name">Найдите покемона по имени, чтобы добавить его в команду.</label>
+        <div class="row">
+            <input id="name" name="name" value="{{ query }}" placeholder="Например, pikachu" required>
+            <button>Найти</button>
+        </div>
+    </form>
+    {% for message in messages %}
+        <p class="notice {{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+    {% if result %}
+        <h2>Результат поиска</h2>
+        <div class="grid">
+            {% include "card.html" with pokemon=result searching=True %}
+        </div>
+    {% endif %}
+    <h2>Моя команда <small>{{ team|length }}</small></h2>
+    {% if team %}
+        <div class="grid">
+            {% for pokemon in team.values %}
+                {% include "card.html" %}
+            {% endfor %}
+        </div>
+    {% endif %}
+    <h2>Тренировочный бой</h2>
+    {% if team|length >= 2 %}
+        <p>Быстрый покемон ходит первым. После боя здоровье обоих восстанавливается.</p>
+        <form method="post" class="row" action="{% url 'battle' %}">
+            {% csrf_token %}
+            <select name="first" aria-label="Первый покемон">
+                {% for name in team %}<option value="{{ name }}">{{ name|capfirst }}</option>{% endfor %}
+            </select>
+            <select name="second" aria-label="Второй покемон">
+                {% for name in team %}
+                    <option value="{{ name }}" {% if forloop.counter == 2 %}selected{% endif %}>{{ name|capfirst }}</option>
+                {% endfor %}
+            </select>
+            <button>Начать бой</button>
+        </form>
+    {% else %}
+        <p>Для боя нужно добавить в команду хотя бы двух покемонов.</p>
+    {% endif %}
+{% endblock %}

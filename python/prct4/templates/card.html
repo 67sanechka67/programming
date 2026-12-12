@@ -1,0 +1,27 @@
+<article>
+    <p class="label">{{ pokemon.types|join:" · " }}</p>
+    <h3>{{ pokemon.name|capfirst }}</h3>
+    <p>{{ pokemon.weight }} кг · {{ pokemon.height }} м</p>
+    <p>Способности: {{ pokemon.abilities|join:", " }}</p>
+    <dl>
+        <div><dt>Здоровье</dt><dd>{{ pokemon.stats.hp }}</dd></div>
+        <div><dt>Атака</dt><dd>{{ pokemon.stats.attack }}</dd></div>
+        <div><dt>Защита</dt><dd>{{ pokemon.stats.defense }}</dd></div>
+        <div><dt>Скорость</dt><dd>{{ pokemon.stats.speed }}</dd></div>
+    </dl>
+    {% if searching %}
+        {% if pokemon.name in team %}
+            <p>Уже в команде</p>
+        {% else %}
+            <form method="post" action="{% url 'add' %}">
+                {% csrf_token %}
+                <button name="name" value="{{ pokemon.name }}">Добавить в команду</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <form method="post" action="{% url 'remove' %}">
+            {% csrf_token %}
+            <button class="remove" name="name" value="{{ pokemon.name }}">Удалить из команды</button>
+        </form>
+    {% endif %}
+</article>

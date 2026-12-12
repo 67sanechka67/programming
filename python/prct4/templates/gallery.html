@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Породы собак{% endblock %}
+{% block content %}
+    <p class="label">Практика 2 · Dog API</p>
+    <h1>Породы собак</h1>
+    <form method="get">
+        <label for="breeds">Введите названия пород через запятую, чтобы увидеть фотографии.</label>
+        <div class="row">
+            <input id="breeds" name="breeds" value="{{ query }}" placeholder="african, chow, dingo" required>
+            <button>Показать фото</button>
+        </div>
+    </form>
+    {% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+    {% if unknown %}<p class="notice error">Не найдены породы: {{ unknown|join:", " }}.</p>{% endif %}
+    {% if photos %}
+        <div class="grid">
+            {% for breed, photo in photos.items %}
+                <figure>
+                    {% if photo %}
+                        <img src="{{ photo }}" alt="Собака породы {{ breed }}">
+                    {% else %}
+                        <p>Фото временно недоступно</p>
+                    {% endif %}
+                    <figcaption>{{ breed|capfirst }}</figcaption>
+                </figure>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% if breeds %}
+        <h2>Все породы <small>{{ breeds|length }}</small></h2>
+        <ol>
+            {% for breed in breeds %}
+                <li><a href="?breeds={{ breed|urlencode }}">{{ breed }}</a></li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+{% endblock %}
